@@ -1,6 +1,6 @@
 package io.github.edixcarlos.orders.application.port;
 
 public interface Stock {
-    /** Takes the units if there are enough; otherwise changes nothing and returns false. */
+    /** Returns false if there is not enough stock. */
     boolean reserve(String sku, int quantity);
 }

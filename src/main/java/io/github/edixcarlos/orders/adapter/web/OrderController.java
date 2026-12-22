@@ -29,7 +29,6 @@ class OrderController {
         this.orders = orders;
     }
 
-    /** 202: the order is stored, but stock is decided later by the consumer. */
     @PostMapping
     ResponseEntity<Order> place(@Valid @RequestBody PlaceOrderRequest request) {
         Order order = placeOrder.place(request.sku(), request.quantity());

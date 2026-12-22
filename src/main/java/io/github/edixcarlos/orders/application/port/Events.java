@@ -4,9 +4,9 @@ import io.github.edixcarlos.orders.domain.OrderPlaced;
 import java.util.UUID;
 
 public interface Events {
-    /** Joins the current transaction: the event exists only if the change commits. */
+    /** Must run inside the caller's transaction. */
     void publish(OrderPlaced event);
 
-    /** Returns false when this event was already handled. */
+    /** Returns false if the event was already processed. */
     boolean markProcessed(UUID eventId);
 }

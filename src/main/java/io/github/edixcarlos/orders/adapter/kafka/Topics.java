@@ -25,7 +25,6 @@ class Topics {
         return TopicBuilder.name(ORDER_PLACED_DLT).partitions(3).build();
     }
 
-    /** Three retries, then the dead letter topic, so one bad message never blocks its partition. */
     @Bean
     DefaultErrorHandler errorHandler(KafkaTemplate<String, String> kafka) {
         var handler = new DefaultErrorHandler(new DeadLetterPublishingRecoverer(kafka), new FixedBackOff(500, 3));

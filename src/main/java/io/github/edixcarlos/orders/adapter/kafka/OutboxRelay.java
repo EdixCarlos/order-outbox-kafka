@@ -8,10 +8,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Moves committed events from the outbox to Kafka. If the process dies between the send and the
- * commit, the event is sent again: delivery is at least once and the consumer removes duplicates.
- */
+/** At-least-once: a crash after send() and before commit sends the event again. */
 @Component
 class OutboxRelay {
     private static final int BATCH_SIZE = 100;
@@ -26,7 +23,6 @@ class OutboxRelay {
         this.kafka = kafka;
     }
 
-    /** SKIP LOCKED lets several instances share the work without sending the same row twice. */
     @Scheduled(fixedDelayString = "${outbox.poll-interval}")
     @Transactional(rollbackFor = Exception.class)
     public void relay() throws Exception {

@@ -28,7 +28,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Real PostgreSQL and Kafka: the guarantees being tested live in them, not in our code. */
 @SpringBootTest
 @Import(OrderFlowTest.Containers.class)
 class OrderFlowTest {
@@ -78,7 +77,7 @@ class OrderFlowTest {
         String payload = jdbc.sql("SELECT payload FROM outbox WHERE message_key = ?")
                 .param(order.id().toString()).query(String.class).single();
         kafka.send("orders.placed", order.id().toString(), payload).join();
-        // Same key, same partition: once this later order is done, the duplicate was already consumed.
+        // same key = same partition, so the duplicate is consumed before this one
         UUID marker = placeWithKey(order.id().toString());
         await().atMost(30, SECONDS).until(() -> status(marker) == Order.Status.CONFIRMED);
 
@@ -111,7 +110,6 @@ class OrderFlowTest {
         }
     }
 
-    /** Places an order of one unit whose event travels with the given Kafka key. */
     private UUID placeWithKey(String key) {
         Order order = Order.place("KEYBOARD", 1);
         orders.add(order);

@@ -12,7 +12,6 @@ class JdbcStock implements Stock {
         this.jdbc = jdbc;
     }
 
-    /** Check and change in one statement, so two consumers cannot sell the same unit. */
     @Override
     public boolean reserve(String sku, int quantity) {
         return jdbc.sql("UPDATE stock SET available = available - :quantity WHERE sku = :sku AND available >= :quantity")

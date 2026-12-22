@@ -20,7 +20,6 @@ public class ReserveStock {
         this.events = events;
     }
 
-    /** Safe to call twice: the event mark, the stock and the order commit together. */
     @Transactional
     public void handle(OrderPlaced event) {
         if (!events.markProcessed(event.eventId())) return;
